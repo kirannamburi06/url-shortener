@@ -27,6 +27,11 @@ public class UrlService {
 
         String longUrl = requestDTO.getLongUrl();
 
+        Url existingUrl = urlRepository.findUrlByLongUrl(longUrl);
+        if(existingUrl != null){
+            return urlMapper.toDTO(existingUrl);
+        }
+
         long id = snowflakeGenerator.generateId();
         String shortCode = Base62Encoder.encode(id);
 
