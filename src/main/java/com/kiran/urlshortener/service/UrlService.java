@@ -46,4 +46,17 @@ public class UrlService {
 
         return urlMapper.toDTO(url);
     }
+
+    public String getLongUrl(String shortUrl) {
+
+        try{
+            Url url = urlRepository.findUrlByShortUrl(shortUrl);
+
+            url.setClicks(url.getClicks() + 1);
+
+            return url.getLongUrl();
+        }catch (RuntimeException e){
+            throw new RuntimeException("Long url not found");
+        }
+    }
 }

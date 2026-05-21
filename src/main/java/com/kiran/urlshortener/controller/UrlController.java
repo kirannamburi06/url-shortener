@@ -3,13 +3,12 @@ package com.kiran.urlshortener.controller;
 import com.kiran.urlshortener.dto.CreateShortUrlRequestDTO;
 import com.kiran.urlshortener.dto.ShortUrlResponseDTO;
 import com.kiran.urlshortener.service.UrlService;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.net.URI;
 
 @RestController
-@RequestMapping("/api")
 public class UrlController {
 
     private final UrlService urlService;
@@ -18,10 +17,18 @@ public class UrlController {
         this.urlService = service;
     }
 
-    @PostMapping("/url")
-    public ShortUrlResponseDTO createShortUrl(@RequestBody CreateShortUrlRequestDTO requestDTO){
+    @PostMapping("/api/url")
+    public ResponseEntity<ShortUrlResponseDTO> createShortUrl(@RequestBody CreateShortUrlRequestDTO requestDTO){
 
-        return urlService.createShortUrl(requestDTO);
+        ShortUrlResponseDTO responseDTO = urlService.createShortUrl(requestDTO);
 
+        return ResponseEntity.status(200).body(responseDTO);
+    }
+
+    @GetMapping("/{shortUrl}")
+    public ResponseEntity<Void> redirect(@PathVariable String shortUrl){
+        String longUrl = urlService.getLongUrl(shortUrl);
+
+        return ResponseEntity.status(302).location(URI.create(longUrl)).build();
     }
 }
