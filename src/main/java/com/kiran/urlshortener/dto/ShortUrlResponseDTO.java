@@ -16,9 +16,4 @@ public class ShortUrlResponseDTO {
     private String longUrl;
     private String shortUrl;
 
-    private Long clicks;
-
-    @JsonFormat(pattern = "dd:MM:yyyy hh:mm:ss a")
-    private LocalDateTime createdAt;
-
 }

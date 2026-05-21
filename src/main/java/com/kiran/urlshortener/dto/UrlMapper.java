@@ -11,9 +11,7 @@ public class UrlMapper {
 
         responseDTO.setUrlId(url.getUrlId());
         responseDTO.setLongUrl(url.getLongUrl());
-        responseDTO.setClicks(url.getClicks());
         responseDTO.setShortUrl(url.getShortUrl());
-        responseDTO.setCreatedAt(url.getCreatedAt());
 
         return responseDTO;
     }
