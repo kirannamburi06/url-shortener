@@ -1,8 +1,10 @@
 package com.kiran.urlshortener.controller;
 
+import com.kiran.urlshortener.dto.ClickAnalyticsResponseDTO;
 import com.kiran.urlshortener.dto.CreateShortUrlRequestDTO;
 import com.kiran.urlshortener.dto.ShortUrlResponseDTO;
 import com.kiran.urlshortener.service.UrlService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,9 +28,23 @@ public class UrlController {
     }
 
     @GetMapping("/{shortUrl}")
-    public ResponseEntity<Void> redirect(@PathVariable String shortUrl){
-        String longUrl = urlService.getLongUrl(shortUrl);
+    public ResponseEntity<Void> redirect(@PathVariable String shortUrl,
+                                         HttpServletRequest request){
+
+        String ipAddress = request.getRemoteAddr();
+
+        String longUrl = urlService.getLongUrl(shortUrl, ipAddress);
 
         return ResponseEntity.status(302).location(URI.create(longUrl)).build();
     }
+
+    @GetMapping("/{shortUrl}/analytics")
+    public ResponseEntity<ClickAnalyticsResponseDTO> getClickAnalytics(@PathVariable String shortUrl){
+
+        ClickAnalyticsResponseDTO responseDTO = urlService.getClickAnalytics(shortUrl);
+
+        return ResponseEntity.status(200).body(responseDTO);
+
+    }
+
 }

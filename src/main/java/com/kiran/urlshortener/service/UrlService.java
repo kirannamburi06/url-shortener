@@ -1,9 +1,12 @@
 package com.kiran.urlshortener.service;
 
+import com.kiran.urlshortener.dto.ClickAnalyticsResponseDTO;
 import com.kiran.urlshortener.dto.CreateShortUrlRequestDTO;
 import com.kiran.urlshortener.dto.ShortUrlResponseDTO;
 import com.kiran.urlshortener.dto.UrlMapper;
+import com.kiran.urlshortener.model.ClickAnalytics;
 import com.kiran.urlshortener.model.Url;
+import com.kiran.urlshortener.repository.ClickAnalyticsRepository;
 import com.kiran.urlshortener.repository.UrlRepository;
 import com.kiran.urlshortener.util.Base62Encoder;
 import com.kiran.urlshortener.util.SnowflakeGenerator;
@@ -17,10 +20,12 @@ public class UrlService {
     private final SnowflakeGenerator snowflakeGenerator = new SnowflakeGenerator(1);
     private final UrlRepository urlRepository;
     private final UrlMapper urlMapper;
+    private final ClickAnalyticsRepository clickAnalyticsRepository;
 
-    public UrlService(UrlRepository urlRepository, UrlMapper urlMapper) {
+    public UrlService(UrlRepository urlRepository, UrlMapper urlMapper, ClickAnalyticsRepository clickAnalyticsRepository) {
         this.urlRepository = urlRepository;
         this.urlMapper = urlMapper;
+        this.clickAnalyticsRepository = clickAnalyticsRepository;
     }
 
     public ShortUrlResponseDTO createShortUrl(CreateShortUrlRequestDTO requestDTO) {
@@ -47,16 +52,30 @@ public class UrlService {
         return urlMapper.toDTO(url);
     }
 
-    public String getLongUrl(String shortUrl) {
+    public String getLongUrl(String shortUrl,String ipAddress) {
 
         try{
             Url url = urlRepository.findUrlByShortUrl(shortUrl);
 
             url.setClicks(url.getClicks() + 1);
 
+            ClickAnalytics clickAnalytics = new ClickAnalytics();
+
+            clickAnalytics.setShortUrl(shortUrl);
+            clickAnalytics.setClickedAt(LocalDateTime.now());
+            clickAnalytics.setIpAddress(ipAddress);
+
+            clickAnalyticsRepository.save(clickAnalytics);
+
             return url.getLongUrl();
         }catch (RuntimeException e){
-            throw new RuntimeException("Long url not found");
+            throw new RuntimeException(e.getMessage());
         }
+    }
+
+    public ClickAnalyticsResponseDTO getClickAnalytics(String shortUrl) {
+
+        return clickAnalyticsRepository.clickAnalytics(shortUrl);
+
     }
 }
