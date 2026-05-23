@@ -1,9 +1,6 @@
 package com.kiran.urlshortener.service;
 
-import com.kiran.urlshortener.dto.ClickAnalyticsResponseDTO;
-import com.kiran.urlshortener.dto.CreateShortUrlRequestDTO;
-import com.kiran.urlshortener.dto.ShortUrlResponseDTO;
-import com.kiran.urlshortener.dto.UrlMapper;
+import com.kiran.urlshortener.dto.*;
 import com.kiran.urlshortener.model.ClickAnalytics;
 import com.kiran.urlshortener.model.Url;
 import com.kiran.urlshortener.repository.ClickAnalyticsRepository;
@@ -21,11 +18,13 @@ public class UrlService {
     private final UrlRepository urlRepository;
     private final UrlMapper urlMapper;
     private final ClickAnalyticsRepository clickAnalyticsRepository;
+    private final AnalyticsProducer analyticsProducer;
 
-    public UrlService(UrlRepository urlRepository, UrlMapper urlMapper, ClickAnalyticsRepository clickAnalyticsRepository) {
+    public UrlService(UrlRepository urlRepository, UrlMapper urlMapper, ClickAnalyticsRepository clickAnalyticsRepository, AnalyticsProducer analyticsProducer) {
         this.urlRepository = urlRepository;
         this.urlMapper = urlMapper;
         this.clickAnalyticsRepository = clickAnalyticsRepository;
+        this.analyticsProducer = analyticsProducer;
     }
 
     public ShortUrlResponseDTO createShortUrl(CreateShortUrlRequestDTO requestDTO) {
@@ -59,13 +58,13 @@ public class UrlService {
 
             url.setClicks(url.getClicks() + 1);
 
-            ClickAnalytics clickAnalytics = new ClickAnalytics();
+            AnalyticsEventDTO event = new AnalyticsEventDTO();
 
-            clickAnalytics.setShortUrl(shortUrl);
-            clickAnalytics.setClickedAt(LocalDateTime.now());
-            clickAnalytics.setIpAddress(ipAddress);
+            event.setShortUrl(shortUrl);
+            event.setTimestamp(LocalDateTime.now());
+            event.setIpAddress(ipAddress);
 
-            clickAnalyticsRepository.save(clickAnalytics);
+            analyticsProducer.sendAnalytics(event);
 
             return url.getLongUrl();
         }catch (RuntimeException e){
