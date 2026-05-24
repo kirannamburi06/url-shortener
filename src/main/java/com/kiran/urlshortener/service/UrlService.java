@@ -19,12 +19,14 @@ public class UrlService {
     private final UrlMapper urlMapper;
     private final ClickAnalyticsRepository clickAnalyticsRepository;
     private final AnalyticsProducer analyticsProducer;
+    private final RedisService redisService;
 
-    public UrlService(UrlRepository urlRepository, UrlMapper urlMapper, ClickAnalyticsRepository clickAnalyticsRepository, AnalyticsProducer analyticsProducer) {
+    public UrlService(UrlRepository urlRepository, UrlMapper urlMapper, ClickAnalyticsRepository clickAnalyticsRepository, AnalyticsProducer analyticsProducer, RedisService redisService) {
         this.urlRepository = urlRepository;
         this.urlMapper = urlMapper;
         this.clickAnalyticsRepository = clickAnalyticsRepository;
         this.analyticsProducer = analyticsProducer;
+        this.redisService = redisService;
     }
 
     public ShortUrlResponseDTO createShortUrl(CreateShortUrlRequestDTO requestDTO) {
@@ -43,7 +45,6 @@ public class UrlService {
         url.setUrlId(id);
         url.setLongUrl(longUrl);
         url.setShortUrl(shortCode);
-        url.setClicks(0L);
         url.setCreatedAt(LocalDateTime.now());
 
         urlRepository.save(url);
@@ -54,9 +55,15 @@ public class UrlService {
     public String getLongUrl(String shortUrl,String ipAddress) {
 
         try{
-            Url url = urlRepository.findUrlByShortUrl(shortUrl);
+            String longUrl = redisService.get(shortUrl);
 
-            url.setClicks(url.getClicks() + 1);
+            if(longUrl == null){
+                Url url = urlRepository.findUrlByShortUrl(shortUrl);
+
+                longUrl = url.getLongUrl();
+
+                redisService.save(shortUrl, longUrl);
+            }
 
             AnalyticsEventDTO event = new AnalyticsEventDTO();
 
@@ -66,7 +73,7 @@ public class UrlService {
 
             analyticsProducer.sendAnalytics(event);
 
-            return url.getLongUrl();
+            return longUrl;
         }catch (RuntimeException e){
             throw new RuntimeException(e.getMessage());
         }

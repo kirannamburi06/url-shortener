@@ -17,7 +17,7 @@ spring:
         format_sql: true
 
   kafka:
-    bootstrap-servers: localhost:9092
+    bootstrap-servers: ${KAFKA_BOOTSTRAP}
 
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
@@ -32,6 +32,11 @@ spring:
 
       properties:
         spring.json.trusted.packages: "*"
+
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
 
 logging:
   level:

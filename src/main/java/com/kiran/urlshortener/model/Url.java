@@ -30,8 +30,6 @@ public class Url {
     @Column(nullable = false, updatable = false, unique = true)
     private String shortUrl;
 
-    private Long clicks = 0L;
-
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
