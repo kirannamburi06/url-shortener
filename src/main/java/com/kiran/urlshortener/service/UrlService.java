@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 @Service
 public class UrlService {
 
-    private final SnowflakeGenerator snowflakeGenerator = new SnowflakeGenerator(1);
+    private final SnowflakeGenerator snowflakeGenerator;
     private final UrlRepository urlRepository;
     private final UrlMapper urlMapper;
     private final ClickAnalyticsRepository clickAnalyticsRepository;
@@ -27,6 +27,9 @@ public class UrlService {
         this.clickAnalyticsRepository = clickAnalyticsRepository;
         this.analyticsProducer = analyticsProducer;
         this.redisService = redisService;
+
+        long MACHINE_ID = Long.parseLong(System.getenv("MACHINE_ID"));
+        this.snowflakeGenerator = new SnowflakeGenerator(MACHINE_ID);
     }
 
     public ShortUrlResponseDTO createShortUrl(CreateShortUrlRequestDTO requestDTO) {

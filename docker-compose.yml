@@ -1,4 +1,14 @@
 services:
+  postgres:
+    image: postgres:latest
+
+    environment:
+      POSTGRES_DB: urlshortener
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+
+    ports:
+      - "5432:5432"
 
   zookeeper:
     image: confluentinc/cp-zookeeper:7.3.2
@@ -25,7 +35,7 @@ services:
 
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
 
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
 
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
 
@@ -33,3 +43,72 @@ services:
     image: redis:latest
     ports:
       - "6379:6379"
+
+  app1:
+    image: url-shortener
+
+    depends_on:
+      - postgres
+      - redis
+      - kafka
+
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/urlshortener
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+
+      MACHINE_ID: 1
+
+    ports:
+      - "8081:8080"
+
+  app2:
+    image: url-shortener
+
+    depends_on:
+      - postgres
+      - redis
+      - kafka
+
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/urlshortener
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+
+      MACHINE_ID: 2
+
+    ports:
+      - "8082:8080"
+
+  app3:
+    image: url-shortener
+
+    depends_on:
+      - postgres
+      - redis
+      - kafka
+
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/urlshortener
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+
+      MACHINE_ID: 3
+
+    ports:
+      - "8083:8080"
